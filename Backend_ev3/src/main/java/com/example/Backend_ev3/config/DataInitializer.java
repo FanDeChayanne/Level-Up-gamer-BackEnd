@@ -1,6 +1,5 @@
 package com.example.Backend_ev3.config;
 
-
 import lombok.RequiredArgsConstructor;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -35,13 +34,15 @@ public class DataInitializer implements CommandLineRunner {
         if (categoriaRepository.count() == 0) {
             Categoria consolas = categoriaRepository.save(nuevaCategoria("Consolas"));
             Categoria accesorios = categoriaRepository.save(nuevaCategoria("Accesorios"));
-            Categoria pc = categoriaRepository.save(nuevaCategoria("PC Gamer"));
+            Categoria computadores = categoriaRepository.save(nuevaCategoria("Computadores Gamers"));
+            Categoria mouse = categoriaRepository.save(nuevaCategoria("Mouse"));
 
-            productoRepository.save(nuevoProducto("Mando DualSense PS5", 64990, 15, "mando.jpg", consolas));
+            productoRepository.save(nuevoProducto("Mando DualSense PS5", 676767, 15, "mando.jpg", consolas));
             productoRepository.save(nuevoProducto("Grand Theft Auto VI (PS5)", 69990, 20, "gta.webp", consolas));
             productoRepository.save(nuevoProducto("Audífonos HyperX Cloud II", 89990, 10, "auris.webp", accesorios));
-            productoRepository.save(nuevoProducto("Teclado Redragon Kumara", 32990, 12, "teclado.webp", pc));
-            productoRepository.save(nuevoProducto("Mouse Logitech G305", 29990, 25, "mouse.webp", pc));
+            productoRepository.save(nuevoProducto("Teclado Redragon Kumara", 32990, 12, "teclado.webp", accesorios));
+            productoRepository.save(nuevoProducto("Mouse Logitech G305", 29990, 25, "mouse.webp", mouse));
+            productoRepository.save(nuevoProducto("Monitor Gamer 24 FHD 165Hz", 119990, 8, "monitor.jpg", computadores));
         }
     }
 
