@@ -8,7 +8,10 @@ import java.util.List;
 
 @Entity
 @Table(name = "boleta")
-@Getter @Setter @NoArgsConstructor @AllArgsConstructor
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
 public class Boleta {
 
     @Id
@@ -27,6 +30,19 @@ public class Boleta {
     @Column(nullable = false)
     private Integer total;
 
+    // Desglose del total (lo calcula el servicio)
+    @Column(nullable = false, columnDefinition = "integer default 0")
+    private Integer subtotal = 0;
+
+    @Column(nullable = false, columnDefinition = "integer default 0")
+    private Integer descuento = 0;
+
+    @Column(nullable = false, columnDefinition = "integer default 0")
+    private Integer envio = 0;
+
+    @Column(length = 20)
+    private String metodoEnvio;
+
     // Quién hizo la compra
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "usuario_id")
@@ -40,8 +56,10 @@ public class Boleta {
 
     @PrePersist
     void alCrear() {
-        if (fecha == null) fecha = LocalDateTime.now();
-        if (estado == null) estado = "pendiente";
+        if (fecha == null)
+            fecha = LocalDateTime.now();
+        if (estado == null)
+            estado = "pendiente";
     }
 
     // Método de ayuda: mantiene los dos lados de la relación sincronizados
