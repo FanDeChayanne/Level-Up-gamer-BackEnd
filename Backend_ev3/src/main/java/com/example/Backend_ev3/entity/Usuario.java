@@ -5,7 +5,10 @@ import lombok.*;
 
 @Entity
 @Table(name = "usuario")
-@Getter @Setter @NoArgsConstructor @AllArgsConstructor
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
 public class Usuario {
 
     @Id
@@ -35,4 +38,12 @@ public class Usuario {
     // Permite desactivar un usuario sin borrarlo
     @Column(nullable = false)
     private Boolean activo = true;
+
+    //Puntos 
+    @Column(nullable = false, columnDefinition = "integer default 0")
+    private Integer puntos = 0;
+
+    // Nivel dependiendo de la cantidad de puntos obtenida, no disminuye al canjear puntos
+    @Column(nullable = false, columnDefinition = "integer default 0")
+    private Integer puntosAcumulados = 0;
 }

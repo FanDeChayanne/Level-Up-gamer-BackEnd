@@ -33,6 +33,7 @@ public class BoletaService {
     private final BoletaRepository boletaRepository;
     private final ProductoRepository productoRepository;
     private final UsuarioRepository usuarioRepository;
+    public static final int PESOS_POR_PUNTO = 80;
 
     /**
      * Crea una boleta (compra). Reglas de negocio:
@@ -40,11 +41,12 @@ public class BoletaService {
      * 2. Debe haber stock suficiente.
      * 3. Se descuenta el stock.
      * 4. El precio y el total los calcula el servidor (no se confía en el cliente).
-     * Si cualquier paso falla, @Transactional revierte TODO (no queda stock descontado a medias).
+     * Si cualquier paso falla, @Transactional revierte TODO (no queda stock
+     * descontado a medias).
      */
     @Transactional
     public BoletaResponse crear(String correoUsuario, BoletaRequest request) {
-        Usuario usuario = usuarioRepository.findByCorreo(correoUsuario)
+        Usuario usuario = usuarioRepository.buscarParaActualizar(correoUsuario)
                 .orElseThrow(() -> new RecursoNoEncontradoException("Usuario no encontrado"));
 
         Boleta boleta = new Boleta();
@@ -54,7 +56,8 @@ public class BoletaService {
         int total = 0;
         for (ItemRequest item : request.items()) {
             Producto producto = productoRepository.findById(item.productoId())
-                    .orElseThrow(() -> new RecursoNoEncontradoException("Producto no encontrado: " + item.productoId()));
+                    .orElseThrow(
+                            () -> new RecursoNoEncontradoException("Producto no encontrado: " + item.productoId()));
 
             if (producto.getStock() < item.cantidad()) {
                 throw new ReglaNegocioException("Stock insuficiente para '" + producto.getNombre()
@@ -76,6 +79,10 @@ public class BoletaService {
             total += subtotal;
         }
         boleta.setTotal(total);
+
+        int ganados = total / PESOS_POR_PUNTO;
+        usuario.setPuntos(usuario.getPuntos() + ganados);
+        usuario.setPuntosAcumulados(usuario.getPuntosAcumulados() + ganados);
 
         return toResponse(boletaRepository.save(boleta));
     }
@@ -102,7 +109,8 @@ public class BoletaService {
         return toResponse(boleta);
     }
 
-    // Solo ADMIN (se controlará en el controlador). Si se cancela, se devuelve el stock.
+    // Solo ADMIN (se controlará en el controlador). Si se cancela, se devuelve el
+    // stock.
     @Transactional
     public BoletaResponse cambiarEstado(Long id, String nuevoEstado) {
         if (!ESTADOS.contains(nuevoEstado)) {
@@ -117,6 +125,11 @@ public class BoletaService {
                 Producto p = d.getProducto();
                 p.setStock(p.getStock() + d.getCantidad()); // devuelve las unidades al inventario
             }
+
+            Usuario u = usuarioRepository.buscarParaActualizar(boleta.getUsuario().getCorreo()).orElseThrow();
+            int ganados = boleta.getTotal() / PESOS_POR_PUNTO;
+            u.setPuntos(Math.max(0, u.getPuntos() - ganados));
+            u.setPuntosAcumulados(Math.max(0, u.getPuntosAcumulados() - ganados));
         }
         boleta.setEstado(nuevoEstado);
         return toResponse(boleta);
@@ -132,7 +145,16 @@ public class BoletaService {
                 .map(d -> new DetalleResponse(d.getProducto().getId(), d.getProducto().getNombre(),
                         d.getCantidad(), d.getPrecioUnitario(), d.getSubtotal()))
                 .toList();
-        return new BoletaResponse(b.getId(), b.getFecha(), b.getEstado(), b.getTotal(),
-                b.getUsuario().getId(), b.getUsuario().getNombre(), detalles);
+                
+         return new BoletaResponse(
+            b.getId(),
+            b.getFecha(),
+            b.getEstado(),
+            b.getTotal(),
+            b.getUsuario().getId(),
+            b.getUsuario().getNombre(),
+            detalles,
+            b.getTotal() / PESOS_POR_PUNTO
+    );
     }
 }

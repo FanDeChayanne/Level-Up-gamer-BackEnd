@@ -72,6 +72,6 @@ public class UsuarioService {
     }
 
     private UsuarioResponse toResponse(Usuario u) {
-        return new UsuarioResponse(u.getId(), u.getNombre(), u.getCorreo(), u.getTelefono(), u.getRol(), u.getActivo());
-    }
+    return UsuarioResponse.de(u);
+}
 }
