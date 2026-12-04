@@ -58,7 +58,7 @@ public class AuthService {
                 jwtService.generarRefreshToken(u),
                 "Bearer",
                 jwtService.getAccessExpSegundos(),
-                new UsuarioResponse(u.getId(), u.getNombre(), u.getCorreo(),
-                        u.getTelefono(), u.getRol(), u.getActivo()));
+                UsuarioResponse.de(u)
+            );
     }
 }

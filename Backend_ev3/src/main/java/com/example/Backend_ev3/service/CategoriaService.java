@@ -1,6 +1,5 @@
 package com.example.Backend_ev3.service;
 
-
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -31,20 +30,32 @@ public class CategoriaService {
         return toResponse(buscar(id));
     }
 
-    @Transactional // Sobrescribe readOnly: este método escribe
+    @Transactional
     public CategoriaResponse crear(CategoriaRequest request) {
-        if (categoriaRepository.existsByNombre(request.nombre())) {
+
+        String nombre = request.nombre().trim();
+        
+        if (categoriaRepository.existsByNombre(nombre)) {
             throw new ReglaNegocioException("Ya existe una categoría con ese nombre");
         }
         Categoria categoria = new Categoria();
-        categoria.setNombre(request.nombre());
+        categoria.setNombre(nombre);
         return toResponse(categoriaRepository.save(categoria));
     }
 
     @Transactional
     public CategoriaResponse actualizar(Long id, CategoriaRequest request) {
         Categoria categoria = buscar(id);
-        categoria.setNombre(request.nombre()); // JPA detecta el cambio y hace el UPDATE solo
+        String nombre = request.nombre().trim();
+
+        // Si el nombre ya lo usa OTRA categoría, error 400 en vez de reventar la BD
+        categoriaRepository.findByNombre(nombre)
+                .filter(otra -> !otra.getId().equals(id))
+                .ifPresent(otra -> {
+                    throw new ReglaNegocioException("Ya existe una categoría con ese nombre");
+                });
+
+        categoria.setNombre(nombre);
         return toResponse(categoria);
     }
 

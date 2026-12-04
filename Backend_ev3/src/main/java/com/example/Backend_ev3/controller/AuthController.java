@@ -2,7 +2,6 @@ package com.example.Backend_ev3.controller;
 
 
 
-
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -58,7 +57,6 @@ public class AuthController {
     @Operation(summary = "Datos del usuario autenticado")
     public UsuarioResponse me(Authentication auth) {
         var u = usuarioRepository.findByCorreo(auth.getName()).orElseThrow();
-        return new UsuarioResponse(u.getId(), u.getNombre(), u.getCorreo(),
-                u.getTelefono(), u.getRol(), u.getActivo());
+        return UsuarioResponse.de(u);
     }
 }

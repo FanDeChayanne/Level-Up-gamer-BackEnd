@@ -1,11 +1,11 @@
 package com.example.Backend_ev3.service;
 
-
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.example.Backend_ev3.dto.PerfilRequest;
 import com.example.Backend_ev3.dto.RegistroRequest;
 import com.example.Backend_ev3.dto.UsuarioRequest;
 import com.example.Backend_ev3.dto.UsuarioResponse;
@@ -52,6 +52,16 @@ public class UsuarioService {
         buscar(id).setActivo(false);
     }
 
+    // Edición del propio perfil el usuario se identifica por su token (correo)
+    @Transactional
+    public UsuarioResponse actualizarPerfil(String correo, PerfilRequest request) {
+        Usuario u = usuarioRepository.findByCorreo(correo)
+                .orElseThrow(() -> new RecursoNoEncontradoException("Usuario no encontrado"));
+        u.setNombre(request.nombre().trim());
+        u.setTelefono(request.telefono() == null ? null : request.telefono().trim());
+        return toResponse(u);
+    }
+
     private UsuarioResponse guardar(String nombre, String correo, String contrasena, String telefono, Rol rol) {
         if (usuarioRepository.existsByCorreo(correo)) {
             throw new ReglaNegocioException("Ya existe un usuario con ese correo");
@@ -72,6 +82,6 @@ public class UsuarioService {
     }
 
     private UsuarioResponse toResponse(Usuario u) {
-        return new UsuarioResponse(u.getId(), u.getNombre(), u.getCorreo(), u.getTelefono(), u.getRol(), u.getActivo());
+        return UsuarioResponse.de(u);
     }
 }
